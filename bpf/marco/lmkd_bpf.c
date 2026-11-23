@@ -369,6 +369,7 @@ enum mem_event_reason
 	MEM_REASON_COUNT_EXCEEDED = 2,
 	MEM_REASON_FILECACHE = 3,
 	MEM_REASON_LOWMEM_DEFICIT = 4,
+	MEM_REASON_SWAP_TOO_LOW = 5,
 };
 
 struct mem_event
@@ -411,6 +412,11 @@ static const char *get_mem_reason_desc(struct mem_event *ev, struct mem_info *mi
 	case MEM_REASON_FILECACHE:
 		snprintf(buf, sz, "FILECACHE (filecache %u < %d)",
 				 mi->active_file + mi->inactive_file, cfg.filecache_min_mb);
+		break;
+
+	case MEM_REASON_SWAP_TOO_LOW:
+		snprintf(buf, sz, "SWAP_IS_LOW (swap_free %u < %d)",
+				 mi->swap_free, (mi->swap_total / 100) * cfg.swap_free_low_percent);
 		break;
 
 	case MEM_REASON_LOWMEM_DEFICIT:
@@ -491,15 +497,6 @@ static int get_target_adj(struct mem_info *mi, int reason)
 		}
 	}
 
-	if (mi->swap_total > 0 && target_adj >= 0)
-	{
-		unsigned long swap_pct = (mi->swap_free * 100) / mi->swap_total;
-		if (swap_pct < (unsigned long)cfg.swap_free_low_percent && target_adj > 0)
-		{
-			target_adj = (target_adj <= 100) ? 0 : target_adj - 100;
-		}
-	}
-
 	switch (reason) {
 	case MEM_REASON_STALL_EXCEEDED:
 		if (target_adj < 0 || target_adj > 800)
@@ -508,6 +505,7 @@ static int get_target_adj(struct mem_info *mi, int reason)
 		break;
 
 	case MEM_REASON_FILECACHE:
+	case MEM_REASON_SWAP_TOO_LOW:
 		if (target_adj == -1)
 			target_adj = 950;
 
@@ -621,7 +619,14 @@ static void try_kill_process(struct mem_event *ev)
 	if (reason == MEM_REASON_NONE) {
 		if ((mi.active_file + mi.inactive_file) < (unsigned long)cfg.filecache_min_mb)
 			reason = MEM_REASON_FILECACHE;
-		else
+		else if (mi.swap_total > 0)
+		{
+			unsigned long swap_pct = (mi.swap_free * 100) / mi.swap_total;
+			if (swap_pct < (unsigned long)cfg.swap_free_low_percent)
+				reason = MEM_REASON_SWAP_TOO_LOW;
+		}
+
+		if (reason == MEM_REASON_NONE)	// nothing? keep calm
 			return;
 	}
 
@@ -754,6 +759,7 @@ fallback:
 
 				case MEM_REASON_COUNT_EXCEEDED:
 				case MEM_REASON_FILECACHE:
+				case MEM_REASON_SWAP_TOO_LOW:
 					if (rss_mb > victim_rss)
 						select = 1;
 					break;

@@ -499,11 +499,6 @@ static int get_target_adj(struct mem_info *mi, int reason)
 
 	switch (reason) {
 	case MEM_REASON_STALL_EXCEEDED:
-		if (target_adj < 0 || target_adj > 800)
-			target_adj = 700;
-
-		break;
-
 	case MEM_REASON_FILECACHE:
 	case MEM_REASON_SWAP_TOO_LOW:
 		if (target_adj == -1)

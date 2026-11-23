@@ -656,9 +656,7 @@ static void try_kill_process(struct mem_event *ev)
 	struct proc_info victim;
 
 	ret = find_best_victim(oom_score_adj_map_fd, 2048,	// max_entries
-									 min_adj,
-									 reason == MEM_REASON_LOWMEM_DEFICIT ? 895 : 1000,
-									 &victim);
+						   min_adj, 1000, &victim);
 
 	if (ret > 0)
 	{

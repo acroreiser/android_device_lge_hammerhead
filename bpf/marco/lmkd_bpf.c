@@ -806,7 +806,7 @@ kill_by_advice:
 					victim_from_event ? "A " : do_fallback ? "F " : "M ", victim_pid,
 					victim_from_event ? ev->target.oom_score_adj : victim_adj,
 					victim_from_event ? 0 : victim_rss, r_desc, ev->comm, ev->pid,
-					mi.mem_available, min_adj);
+					mi.mem_available, victim_from_event ? 700 : min_adj);
 		}
 		else
 			lmk_log(1, "Failed to kill PID %d (%s): %s\n", victim_pid, victim_comm,

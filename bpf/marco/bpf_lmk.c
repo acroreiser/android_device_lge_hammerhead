@@ -226,7 +226,7 @@ SEC("tracepoint/vmscan/mm_vmscan_direct_reclaim_begin")
 	if (cfg->stall_limit_ns && st->stall_ns >= cfg->stall_limit_ns)
 	{
 		st->nr_stalled++;
-		if (st->nr_stalled > 50) // TODO: make it configurable??
+		if (st->nr_stalled > 100) // TODO: make it configurable??
 		{
 			reason = MEM_REASON_STALL_EXCEEDED;
 			st->nr_stalled = 0;

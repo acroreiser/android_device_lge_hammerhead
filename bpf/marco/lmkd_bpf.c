@@ -409,8 +409,8 @@ static const char *get_mem_reason_desc(struct mem_event *ev, struct mem_info *mi
 		break;
 
 	case MEM_REASON_FILECACHE:
-		snprintf(buf, sz, "FILECACHE (Active(file) %u < %d)",
-				 mi->active_file, cfg.filecache_min_mb);
+		snprintf(buf, sz, "FILECACHE (filecache %u < %d)",
+				 mi->active_file + mi->inactive_file, cfg.filecache_min_mb);
 		break;
 
 	case MEM_REASON_LOWMEM_DEFICIT:
@@ -619,7 +619,7 @@ static void try_kill_process(struct mem_event *ev)
 
 	// we are woken up by kernel to check filecache
 	if (reason == MEM_REASON_NONE) {
-		if (mi.active_file < (unsigned long)cfg.filecache_min_mb)
+		if ((mi.active_file + mi.inactive_file) < (unsigned long)cfg.filecache_min_mb)
 			reason = MEM_REASON_FILECACHE;
 		else
 			return;

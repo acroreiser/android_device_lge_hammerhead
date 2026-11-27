@@ -19,7 +19,7 @@ echo NO_RT_RUNTIME_SHARE > /d/sched_features
 echo NO_GENTLE_FAIR_SLEEPERS > /d/sched_features
 echo NO_START_DEBIT > /d/sched_features
 
-echo 1 > /proc/sys/vm/watermark_scale_factor
+echo 110 > /proc/sys/vm/watermark_scale_factor
 
 # Some apps may crash due to SIGBUS on misaligned access
 echo 2 > /proc/cpu/alignment

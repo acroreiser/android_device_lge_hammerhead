@@ -111,7 +111,7 @@ struct lmk_config
 };
 
 static struct lmk_config cfg = {
-	.oom_adj = {0, 100, 200, 300, 700, 900},
+	.oom_adj = {0, 100, 200, 300, 700, 950},
 	.minfree_mb = {113, 132, 150, 188, 209, 256},
 	.swap_free_low_percent = 35,
 	.kill_timeout_ms = 100,
@@ -120,7 +120,7 @@ static struct lmk_config cfg = {
 	.stall_limit_ms = 700,
 	.stall_window_ms = 1000,
 	.rate_limit_ms = 50,
-	.count_threshold = 400,
+	.count_threshold = 300,
 };
 
 int oom_score_adj_map_fd = -1;

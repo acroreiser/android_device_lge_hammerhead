@@ -10,7 +10,7 @@ prebuilt_etc {
     name: "bpf_lmk",
     src: ":bpf_lmk_obj_gen",
     filename: "bpf_lmk.o",
-    sub_dir: "marco",
+    sub_dir: "bpf_progs",
     soc_specific: true,
 }
 

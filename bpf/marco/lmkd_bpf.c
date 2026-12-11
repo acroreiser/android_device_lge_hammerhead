@@ -83,7 +83,7 @@
 
 #define KERNEL_LMK_DISABLED_PATH "/sys/module/lowmemorykiller/parameters/disable"
 #define KERNEL_ZRAM_COMPACT_PATH "/sys/block/zram0/compact"
-#define DEFAULT_BPF_OBJ_PATH     "/vendor/etc/marco/bpf_lmk.o"
+#define DEFAULT_BPF_OBJ_PATH     "/vendor/etc/bpf_progs/bpf_lmk.o"
 #define NUM_TIERS 6
 
 struct bpf_config

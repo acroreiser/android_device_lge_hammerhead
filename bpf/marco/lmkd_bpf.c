@@ -82,6 +82,7 @@
 #define BPF_RINGBUF_DISCARD_BIT (1U << 30)
 
 #define KERNEL_LMK_DISABLED_PATH "/sys/module/lowmemorykiller/parameters/disable"
+#define KERNEL_ZRAM_COMPACT_PATH "/sys/block/zram0/compact"
 #define DEFAULT_BPF_OBJ_PATH     "/vendor/etc/marco/bpf_lmk.o"
 #define NUM_TIERS 6
 
@@ -484,6 +485,27 @@ static int read_meminfo(struct mem_info *mi)
 	return 0;
 }
 
+static void compact_zram(void)
+{
+	int fd = open(KERNEL_ZRAM_COMPACT_PATH, O_WRONLY | O_CLOEXEC);
+	if (fd < 0)
+	{
+		if (errno != ENOENT)
+			lmk_log(1, "Warning: failed to open %s: %s\n", KERNEL_ZRAM_COMPACT_PATH,
+					strerror(errno));
+
+		return;
+	}
+
+	char val = '1';
+	if (write(fd, &val, 1) != 1)
+		lmk_log(1, "Warning: failed to write '%c' to %s: %s\n", val, KERNEL_ZRAM_COMPACT_PATH,
+				strerror(errno));
+
+	close(fd);
+}
+
+
 static int get_target_adj(struct mem_info *mi, int reason)
 {
 	int target_adj = -1;
@@ -602,6 +624,9 @@ static void try_kill_process(struct mem_event *ev)
 	if (now - last_kill_time_ms < (uint64_t) cfg.kill_timeout_ms
 		&& reason != MEM_REASON_STALL_EXCEEDED)
 	{
+		// just compact zram
+		// it may help to avoid a kill after timeout
+		compact_zram();
 		return;
 	}
 
@@ -621,7 +646,8 @@ static void try_kill_process(struct mem_event *ev)
 				reason = MEM_REASON_SWAP_TOO_LOW;
 		}
 
-		if (reason == MEM_REASON_NONE)	// nothing? keep calm
+		if (reason == MEM_REASON_NONE)	// nothing? keep calm and just compact zram
+			compact_zram();
 			return;
 	}
 
@@ -806,6 +832,8 @@ kill_by_advice:
 					victim_from_event ? ev->target.oom_score_adj : victim_adj,
 					victim_from_event ? 0 : victim_rss, r_desc, ev->comm, ev->pid,
 					mi.mem_available, victim_from_event ? 700 : min_adj);
+
+			compact_zram();
 		}
 		else
 			lmk_log(1, "Failed to kill PID %d (%s): %s\n", victim_pid, victim_comm,

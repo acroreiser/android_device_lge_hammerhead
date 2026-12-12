@@ -180,6 +180,15 @@ Return<void> RadioResponse::getDataRegistrationStateResponse(
     newDRR.base.maxDataCalls = dataRegResponse.maxDataCalls;
     Init1_2CellIdentity(dataRegResponse.cellIdentity, newDRR.base.cellIdentity);
 
+    if ((mRat == V1_0::RadioTechnology::LTE || mRat == V1_0::RadioTechnology::LTE_CA) &&
+        (dataRegResponse.regState == V1_0::RegState::REG_HOME ||
+         dataRegResponse.regState == V1_0::RegState::REG_ROAMING)) {
+        V1_4::LteVopsInfo vops = {};
+        vops.isVopsSupported = true;
+        vops.isEmcBearerSupported = false;
+        newDRR.vopsInfo.lteVopsInfo(vops);
+    }
+
     return mRealRadioResponse->getDataRegistrationStateResponse_1_4(info, newDRR);
 }
 

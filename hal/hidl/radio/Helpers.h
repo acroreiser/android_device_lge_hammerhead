@@ -26,4 +26,11 @@ android::hardware::radio::V1_4::SignalStrength Create1_4SignalStrength(const and
 android::hardware::radio::V1_4::SignalStrength Create1_4SignalStrength(const android::hardware::radio::V1_2::SignalStrength& sigStrength);
 hidl_vec<android::hardware::radio::V1_4::CellInfo> Create1_4CellInfoList(const hidl_vec<android::hardware::radio::V1_0::CellInfo>& cellInfo);
 hidl_vec<android::hardware::radio::V1_4::CellInfo> Create1_4CellInfoList(const hidl_vec<android::hardware::radio::V1_2::CellInfo>& cellInfo);
-android::hardware::radio::V1_4::SetupDataCallResult Create1_4SetupDataCallResult(const android::hardware::radio::V1_0::SetupDataCallResult& dcResponse);
+
+void MarkImsSerial(int32_t serial, bool isIms);
+bool ConsumeImsSerial(int32_t serial);
+void SetCidIsIms(int32_t cid, bool isIms);
+bool IsCidIms(int32_t cid);
+
+android::hardware::radio::V1_4::SetupDataCallResult Create1_4SetupDataCallResult(
+    const android::hardware::radio::V1_0::SetupDataCallResult& dcResponse, bool forceIms = false);

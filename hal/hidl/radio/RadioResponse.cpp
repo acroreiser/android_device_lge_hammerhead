@@ -219,7 +219,11 @@ Return<void> RadioResponse::sendSMSExpectMoreResponse(const V1_0::RadioResponseI
 
 Return<void> RadioResponse::setupDataCallResponse(const V1_0::RadioResponseInfo& info,
                                                   const V1_0::SetupDataCallResult& dcResponse) {
-    return mRealRadioResponse->setupDataCallResponse_1_4(info, Create1_4SetupDataCallResult(dcResponse));
+    bool isIms = ConsumeImsSerial(info.serial);
+    if (dcResponse.status == V1_0::DataCallFailCause::NONE) {
+        SetCidIsIms(dcResponse.cid, isIms);
+    }
+    return mRealRadioResponse->setupDataCallResponse_1_4(info, Create1_4SetupDataCallResult(dcResponse, isIms));
 }
 
 Return<void> RadioResponse::iccIOForAppResponse(const V1_0::RadioResponseInfo& info,

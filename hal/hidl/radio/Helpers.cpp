@@ -7,6 +7,13 @@
 #include "Helpers.h"
 #include <regex>
 #include <vector>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/un.h>
+#include <unistd.h>
+#include <string.h>
+#include <mutex>
+#include <unordered_set>
 
 using namespace android::hardware::radio;
 
@@ -185,6 +192,32 @@ hidl_vec<V1_4::CellInfo> Create1_4CellInfoList(const hidl_vec<V1_2::CellInfo>& c
     return newCI;
 }
 
+static std::mutex gImsMutex;
+static std::unordered_set<int32_t> gImsSerials;
+static std::unordered_set<int32_t> gImsCids;
+
+void MarkImsSerial(int32_t serial, bool isIms) {
+    std::lock_guard<std::mutex> lock(gImsMutex);
+    if (isIms) gImsSerials.insert(serial);
+    else       gImsSerials.erase(serial);
+}
+
+bool ConsumeImsSerial(int32_t serial) {
+    std::lock_guard<std::mutex> lock(gImsMutex);
+    return gImsSerials.erase(serial) > 0;
+}
+
+void SetCidIsIms(int32_t cid, bool isIms) {
+    std::lock_guard<std::mutex> lock(gImsMutex);
+    if (isIms) gImsCids.insert(cid);
+    else       gImsCids.erase(cid);
+}
+
+bool IsCidIms(int32_t cid) {
+    std::lock_guard<std::mutex> lock(gImsMutex);
+    return gImsCids.count(cid) > 0;
+}
+
 hidl_vec<hidl_string> DelimitedStrToVec(std::string delimitedStr){
     if (delimitedStr.empty())
         return {};
@@ -200,7 +233,43 @@ hidl_vec<hidl_string> DelimitedStrToVec(std::string delimitedStr){
     return hidl_vec(tokens);
 }
 
-V1_4::SetupDataCallResult Create1_4SetupDataCallResult(const V1_0::SetupDataCallResult& dcResponse){
+static std::string QueryPcscfd(int timeoutMs) {
+    int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+    if (fd < 0) return "";
+
+    struct timeval tv;
+    tv.tv_sec = (timeoutMs + 500) / 1000 + 1;
+    tv.tv_usec = 0;
+    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+    setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
+
+    struct sockaddr_un addr = {};
+    addr.sun_family = AF_UNIX;
+    snprintf(addr.sun_path, sizeof(addr.sun_path), "%s", "/dev/socket/pcscfd");
+
+    std::string out;
+    if (connect(fd, reinterpret_cast<struct sockaddr*>(&addr), sizeof(addr)) == 0) {
+        std::string req = "GET " + std::to_string(timeoutMs) + "\n";
+        if (write(fd, req.data(), req.size()) == static_cast<ssize_t>(req.size())) {
+            char buf[512];
+            ssize_t n = read(fd, buf, sizeof(buf) - 1);
+            if (n > 0) {
+                buf[n] = '\0';
+                if (strncmp(buf, "OK ", 3) == 0) {
+                    out = buf + 3;
+                    while (!out.empty() &&
+                           (out.back() == '\n' || out.back() == '\r' || out.back() == ' ')) {
+                        out.pop_back();
+                    }
+                }
+            }
+        }
+    }
+    close(fd);
+    return out;
+}
+
+V1_4::SetupDataCallResult Create1_4SetupDataCallResult(const V1_0::SetupDataCallResult& dcResponse, bool forceIms){
     V1_4::SetupDataCallResult newDCR = {};
     newDCR.cause = (V1_4::DataCallFailCause) dcResponse.status;
     newDCR.suggestedRetryTime = dcResponse.suggestedRetryTime;
@@ -211,6 +280,14 @@ V1_4::SetupDataCallResult Create1_4SetupDataCallResult(const V1_0::SetupDataCall
     newDCR.addresses = DelimitedStrToVec(dcResponse.addresses);
     newDCR.dnses = DelimitedStrToVec(dcResponse.dnses);
     newDCR.gateways = DelimitedStrToVec(dcResponse.gateways);
+
+    std::string pcscf = dcResponse.pcscf;
+    bool isIms = forceIms || IsCidIms(dcResponse.cid);
+    if (pcscf.empty() && isIms &&
+        dcResponse.status == V1_0::DataCallFailCause::NONE &&
+        dcResponse.active != 0) {
+        pcscf = QueryPcscfd(300);
+    }
 
     newDCR.pcscf = DelimitedStrToVec(pcscf);
 

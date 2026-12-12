@@ -1,0 +1,2 @@
+allow hal_radio_default su:unix_stream_socket connectto;
+allow hal_radio_default socket_device:sock_file { read write };

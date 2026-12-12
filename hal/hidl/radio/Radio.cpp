@@ -234,6 +234,7 @@ Return<void> Radio::acceptCall(int32_t serial) {
 }
 
 Return<void> Radio::deactivateDataCall(int32_t serial, int32_t cid, bool reasonRadioShutDown) {
+    SetCidIsIms(cid, false);
     WRAP_V1_0_CALL(deactivateDataCall, serial, cid, reasonRadioShutDown);
 }
 
@@ -787,6 +788,12 @@ Return<void> Radio::setupDataCall_1_4(int32_t serial, V1_4::AccessNetwork access
                                       bool roamingAllowed, V1_2::DataRequestReason reason,
                                       const hidl_vec<hidl_string>& addresses,
                                       const hidl_vec<hidl_string>& dnses) {
+
+    const int32_t apnBmp = static_cast<int32_t>(dataProfileInfo.supportedApnTypesBitmap);
+    const bool isIms = (apnBmp & static_cast<int32_t>(V1_4::ApnTypes::IMS)) != 0 &&
+                       apnBmp != static_cast<int32_t>(V1_0::ApnTypes::ALL);
+    MarkImsSerial(serial, isIms);
+
     MAYBE_WRAP_V1_4_CALL(setupDataCall_1_4, serial, accessNetwork, dataProfileInfo, roamingAllowed,
                          reason, addresses, dnses);
 

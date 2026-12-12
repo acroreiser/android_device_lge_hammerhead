@@ -105,7 +105,9 @@ PRODUCT_PACKAGES += \
     Iwlan \
     QualifiedNetworksService \
     PhhIms \
-    CarrierConfigOverlay
+    CarrierConfigOverlay \
+    pcscf_helper \
+    bpf_pcscf
 
 PRODUCT_PROPERTY_OVERRIDES += \
     persist.dbg.volte_avail_ovr=1 \

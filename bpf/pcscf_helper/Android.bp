@@ -1,0 +1,23 @@
+genrule {
+    name: "bpf_pcscf_obj_gen",
+    srcs: ["bpf_pcscf.c"],
+    tools: ["bpfcc"],
+    out: ["bpf_pcscf.o"],
+    cmd: "$(location bpfcc) -legacy-maps $(in) -o $(out)",
+}
+
+prebuilt_etc {
+    name: "bpf_pcscf",
+    src: ":bpf_pcscf_obj_gen",
+    filename: "bpf_pcscf.o",
+    sub_dir: "bpf_progs",
+    soc_specific: true,
+}
+
+cc_binary {
+    name: "pcscf_helper",
+    srcs: ["pcscf_helper.c"],
+    cflags: ["-Wall", "-Wno-unused-result"],
+    init_rc: ["pcscf_helper.rc"],
+    soc_specific: true,
+}

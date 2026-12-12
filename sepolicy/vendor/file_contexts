@@ -46,6 +46,9 @@
 # BPF LowMemoryKiller
 /(vendor|system/vendor)/bin/marco  u:object_r:lmkd_exec:s0
 
+# P-CSCF helper for VoLTE
+/(vendor|system/vendor)/bin/pcscf_helper  u:object_r:lmkd_exec:s0
+
 # Block labeling
 /dev/block/platform/msm_sdcc\.1/by-name/metadata     u:object_r:metadata_block_device:s0
 

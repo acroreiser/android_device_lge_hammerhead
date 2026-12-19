@@ -116,6 +116,7 @@ TARGET_RELEASETOOLS_EXTENSIONS := device/lge/hammerhead
 
 # QCOM selinux policies
 include device/qcom/sepolicy-legacy/sepolicy.mk
+include device/lineage/sepolicy/libion/sepolicy.mk
 
 BOARD_VENDOR_SEPOLICY_DIRS += device/lge/hammerhead/sepolicy/vendor
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/lge/hammerhead/sepolicy/private

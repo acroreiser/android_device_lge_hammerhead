@@ -207,6 +207,7 @@ PRODUCT_PACKAGES += \
     TimeKeep
 
 $(call soong_config_set_bool,libion,legacy_impl,true)
+$(call soong_config_set_bool,libui,legacy_gralloc,true)
 
 PRODUCT_PACKAGES += \
     android.hardware.graphics.allocator@2.0-impl \

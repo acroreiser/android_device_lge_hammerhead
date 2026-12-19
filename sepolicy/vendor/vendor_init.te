@@ -31,3 +31,5 @@ set_prop(vendor_init, graphics_vulkan_prop);
 set_prop(vendor_init, radio_prop);
 set_prop(vendor_init, system_prop);
 set_prop(vendor_init, vendor_rild_libpath_prop);
+
+allow vendor_init audio_prop:property_service set;

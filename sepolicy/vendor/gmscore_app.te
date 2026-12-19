@@ -11,7 +11,6 @@ get_prop(gmscore_app, alarm_handled_prop);
 get_prop(gmscore_app, alarm_instance_prop);
 get_prop(gmscore_app, apexd_config_prop);
 get_prop(gmscore_app, apexd_prop);
-get_prop(gmscore_app, apk_verity_prop);
 get_prop(gmscore_app, audio_config_prop);
 get_prop(gmscore_app, bg_boot_complete_prop);
 get_prop(gmscore_app, bg_daemon_prop);

@@ -191,10 +191,6 @@ PRODUCT_PACKAGES += \
 $(call soong_config_set,brcm_libbt,custom_bt_config,//device/lge/hammerhead:vnd_hammerhead.txt)
 $(call soong_config_set,brcm_libbt,bdroid_buildcfg_include_dir,device/lge/hammerhead/bluetooth/configs)
 
-# ConfigStore
-PRODUCT_PACKAGES += \
-    disable_configstore
-
 # LiveDisplay
 PRODUCT_PACKAGES += \
     vendor.lineage.livedisplay-service.sysfs
